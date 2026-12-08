@@ -12,7 +12,7 @@ import os
 # Configure logging
 logging.basicConfig(filename='labels.log', level=logging.DEBUG, format='%(message)s')
 
-company_name = "CIMEPARTS"
+COMPANY_NAME = "CIMEPARTS"
 
 DEFAULT_CONFIG = {
     "page_width": 150 * mm,
@@ -55,16 +55,16 @@ def generate_shipping_labels_from_excel(excel_file, output_file=None, config=Non
     # Load Excel file
     try:
         tags_dataframe = pd.read_excel(excel_file, dtype={"Produto": str, "Pedido": str})
-    except FileNotFoundError:
-        raise FileNotFoundError(f"Arquivo excel não encontrado: {excel_file}")
+    except FileNotFoundError as e:
+        raise FileNotFoundError(f"Arquivo excel não encontrado: {excel_file}") from e
     except Exception as e:
-        raise ValueError(f"Leitura do arquivo excel falhou: {str(e)}")
+        raise ValueError(f"Leitura do arquivo excel falhou: {str(e)}") from e
 
     if tags_dataframe.empty:
         raise ValueError("Arquivo excel está vazio.")
 
     # Check required columns
-    required_cols = ["Cliente", "Descrição", "Produto", "Caixa", "Qtd. na Caixa"]
+    required_cols = ["Cliente", "Descrição", "Produto", "Pedido", "Caixa", "Qtd. na Caixa"]
     for col in required_cols:
         if col not in tags_dataframe.columns:
             raise ValueError(f"Colunas faltando no arquivo: {col}")
@@ -72,9 +72,9 @@ def generate_shipping_labels_from_excel(excel_file, output_file=None, config=Non
             raise ValueError(f"Coluna obrigatória '{col}' está com valores vazios.")
 
     # Log dataset size
-    logging.debug(f"Processing {len(tags_dataframe)} labels from {excel_file}")
+    logging.debug(f"Processando {len(tags_dataframe)} etiquetas de {excel_file}")
     if len(tags_dataframe) > 1000:
-        logging.warning(f"Large dataset ({len(tags_dataframe)} rows) may increase processing time.")
+        logging.warning(f"Arquivos grandes ({len(tags_dataframe)} linhas) podem aumentar o tempo de processamento.")
 
     # Convert dataframe to list of dicts
     labels = tags_dataframe.to_dict(orient="records")
@@ -85,7 +85,6 @@ def generate_shipping_labels_from_excel(excel_file, output_file=None, config=Non
     # Setup PDF
     try:
         c = canvas.Canvas(str(output_path), pagesize=landscape((config["page_width"], config["page_height"])))
-        company_name = "CIMEPARTS"
         header_font = ("Helvetica-Bold", 18)
 
         for i, label in enumerate(labels, 1):
@@ -94,9 +93,9 @@ def generate_shipping_labels_from_excel(excel_file, output_file=None, config=Non
             try:
                 c.setFont(*header_font)
                 y = config["start_y"]
-                text_width = c.stringWidth(company_name, *header_font)
+                text_width = c.stringWidth(COMPANY_NAME, *header_font)
                 x_centered = (config["page_width"] - text_width) / 2
-                c.drawString(x_centered, y, company_name)
+                c.drawString(x_centered, y, COMPANY_NAME)
 
                 line_y = y - 3 * mm
                 c.setLineWidth(1.5)
@@ -130,25 +129,26 @@ def generate_shipping_labels_from_excel(excel_file, output_file=None, config=Non
         c.save()
 
     except Exception as e:
-        raise RuntimeError(f"Erro ao gerar PDF: {e}")
+        raise RuntimeError(f"Erro ao gerar PDF: {e}") from e
 
     else:
         print(f"PDF gerado com sucesso: {output_path.resolve()}")
-        logging.debug(f"Generated PDF: {output_path.resolve()}")
+        logging.debug(f"PDF gerado: {output_path.resolve()}")
 
 if __name__ == "__main__":
     try:
-        # Pattern: files starting with "Etiquetas Pedido" and ending with .xlsx
+        # Planilhas geradas pelo order_to_boxes.py
         files = glob.glob("Etiquetas Pedido*.xlsx")
 
-        # Filter out temporary Excel files (starting with ~)
+        # Ignora os arquivos temporários do Excel (começam com ~)
         files = [f for f in files if not os.path.basename(f).startswith("~")]
 
         if not files:
-            print("No matching Excel file found! (Expected: Etiquetas Pedido*.xlsx)")
+            print("Nenhuma planilha encontrada (esperado: Etiquetas Pedido*.xlsx).")
+            input("\nPressione Enter para fechar...")
         else:
             xlsx_file = files[0]  # First match
-            print(f"Using Excel file: {xlsx_file}")
+            print(f"Usando a planilha: {xlsx_file}")
             generate_shipping_labels_from_excel(xlsx_file)
     except Exception as e:
         print("\n❌ ERRO:", e)

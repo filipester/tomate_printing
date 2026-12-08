@@ -23,7 +23,7 @@ DEFAULT_CONFIG = {
     "font_title": ("Helvetica-Bold", 14),
     "font_body": ("Helvetica", 12),
     "text_widths": {"Cliente": 35, "Rua": 45, "Bairro": 50, "Cidade": 50},
-    "border_thickness": 3  # Added for explicit control
+    "border_thickness": 3
 }
 
 def draw_wrapped_text(canvas, text, x, y, prefix, width, font, font_size, max_lines=3):
@@ -144,9 +144,9 @@ def generate_shipping_labels_from_excel(excel_file, output_file=None, config=DEF
         labels = validate_data(df)
         generate_pdf(labels, output_path, config)
         print(f"PDF gerado com sucesso: {output_path.resolve()}")
-        logging.debug(f"Generated PDF: {output_path.resolve()}")
+        logging.debug(f"PDF gerado: {output_path.resolve()}")
     except Exception as e:
-        logging.error(f"Failed to generate PDF: {str(e)}")
+        logging.error(f"Falha ao gerar o PDF: {str(e)}")
         raise
 
 if __name__ == "__main__":

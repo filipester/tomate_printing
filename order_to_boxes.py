@@ -88,7 +88,7 @@ def main():
 
     # Fallback
     if not pedido:
-        pedido = next(iter(pedido_values), "Unknown")
+        pedido = next(iter(pedido_values), "DESCONHECIDO")
         print(f"Pedido não encontrado explicitamente, usando: {pedido}")
 
     # Extract Table Data
@@ -184,5 +184,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as e:
-        print("\n❌ ERROR:", e)
-        input("\nPress Enter to close...")
+        print("\n❌ ERRO:", e)
+        input("\nPressione Enter para fechar...")
